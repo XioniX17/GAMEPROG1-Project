@@ -2,37 +2,50 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
-    public float en_moveSpeed = 2f;
-    protected Transform player;
+    public float en_moveSpeed = 3.0f;
+    private Transform target;
 
 
     protected virtual void start () 
     {
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        //target = GameObject.FindGameObjectWithTag("Player").transform;
     
     }
 
     protected virtual void update() 
     {
-        if (player != null) 
+        if (target != null) 
         {
-            Vector2 dir = (player.position - transform.position).normalized;
-            transform.Translate(dir * en_moveSpeed * Time.deltaTime);
+            float step = en_moveSpeed * Time.deltaTime;
+            transform.position = Vector2.MoveTowards(transform.position, target.position, step);
+            //Vector2 dir = (target.position - transform.position).normalized;
+            //transform.Translate(dir * en_moveSpeed * Time.deltaTime);
         }
     }
 
-    protected virtual void OnTriggerEnter2D(Collider2D collision)
+    protected virtual void OnTriggerEnter2D(Collider2D other)
     {
-        if(collision.CompareTag("Player"))
+        if(other.gameObject.tag == "Player")
         {
-            Destroy(collision.gameObject);
-            Debug.Log("Player hit by Enemy");
+            target = other.transform;
+            Debug.Log("Player within Range");
         }
 
-        if(collision.CompareTag("Bullet"))
+        if(other.gameObject.tag == "Bullet")
         {
             Destroy(gameObject);
             Debug.Log("Enemy Hit by Bullet");
         }
+    }
+
+    protected virtual void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.gameObject.tag == "Player")
+        {
+            target = null;
+            Debug.Log("Target Left Range");
+            Debug.Log(target);
+        }
+        
     }
 }
